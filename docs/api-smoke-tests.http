@@ -1,0 +1,382 @@
+@baseUrl = https://localhost:7001
+@token = paste-access-token-here
+
+### Health
+GET {{baseUrl}}/health
+
+### Login (development only)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@danesh.local",
+  "password": "ChangeMe!2026"
+}
+
+### Dashboard
+GET {{baseUrl}}/api/dashboard/summary
+Authorization: Bearer {{token}}
+
+### Public courses
+GET {{baseUrl}}/api/public/courses
+
+### Submit a contact request
+POST {{baseUrl}}/api/public/contact
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "email": "test@example.com",
+  "phone": null,
+  "message": "Please contact me about school admissions."
+}
+
+### Create student
+POST {{baseUrl}}/api/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Sara",
+  "lastName": "Ahmadi",
+  "studentNumber": "DS-1001",
+  "gradeLevel": "Grade 5",
+  "birthDate": "2015-03-20",
+  "parentName": "Parent Name",
+  "parentPhone": "+49123456789",
+  "email": "sara@example.com"
+}
+
+### Create a short-lived Stimulsoft viewer session
+POST {{baseUrl}}/api/reports/session
+Authorization: Bearer {{token}}
+
+### Parent/Student/Teacher portal profile
+GET {{baseUrl}}/api/portal/profile
+Authorization: Bearer {{token}}
+
+### My classes (Teacher)
+GET {{baseUrl}}/api/portal/my-classes
+Authorization: Bearer {{token}}
+
+### My linked students (Parent)
+GET {{baseUrl}}/api/portal/my-students
+Authorization: Bearer {{token}}
+
+### User accounts (Admin)
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+
+### Phase 4 — management and exams
+@examId = 1
+@attemptId = 1
+
+### List exam management data (Admin/Staff/Teacher)
+GET {{baseUrl}}/api/exams
+Authorization: Bearer {{accessToken}}
+
+### Exam dropdown options
+GET {{baseUrl}}/api/exams/options
+Authorization: Bearer {{accessToken}}
+
+### Create exam (Admin/Teacher)
+POST {{baseUrl}}/api/exams
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "titleFa": "آزمون میان‌ترم ریاضی",
+  "titleEn": "Mathematics Midterm",
+  "description": "Phase 4 sample exam",
+  "courseId": 1,
+  "classId": 1,
+  "startsAtUtc": "2027-01-10T08:00:00Z",
+  "endsAtUtc": "2027-01-10T10:00:00Z",
+  "durationMinutes": 60,
+  "maximumAttempts": 1,
+  "maximumScore": 20
+}
+
+### Add a single-choice question
+POST {{baseUrl}}/api/exams/{{examId}}/questions
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "textFa": "حاصل ۲ + ۲ چیست؟",
+  "textEn": "What is 2 + 2?",
+  "type": "SingleChoice",
+  "score": 2,
+  "sortOrder": 1,
+  "options": [
+    { "textFa": "۳", "textEn": "3", "isCorrect": false },
+    { "textFa": "۴", "textEn": "4", "isCorrect": true }
+  ]
+}
+
+### Publish exam
+PATCH {{baseUrl}}/api/exams/{{examId}}/publish
+Authorization: Bearer {{accessToken}}
+
+### Student: available exams
+GET {{baseUrl}}/api/exams/available
+Authorization: Bearer {{studentAccessToken}}
+
+### Student: start attempt
+POST {{baseUrl}}/api/exams/{{examId}}/attempts
+Authorization: Bearer {{studentAccessToken}}
+
+### Student: submit attempt
+POST {{baseUrl}}/api/exams/attempts/{{attemptId}}/submit
+Authorization: Bearer {{studentAccessToken}}
+Content-Type: application/json
+
+{
+  "answers": [ { "questionId": 1, "selectedOptionId": 2, "textAnswer": null } ]
+}
+
+### Teacher/Admin: view results
+GET {{baseUrl}}/api/exams/{{examId}}/results
+Authorization: Bearer {{accessToken}}
+
+### Phase 5 — Billing (Admin/Staff token)
+GET {{baseUrl}}/api/billing/summary
+Authorization: Bearer {{accessToken}}
+
+### List invoices
+GET {{baseUrl}}/api/billing/invoices
+Authorization: Bearer {{accessToken}}
+
+### Create an invoice (replace studentId with an active student ID)
+POST {{baseUrl}}/api/billing/invoices
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "issueDate": "2026-12-24",
+  "dueDate": "2027-01-07",
+  "currency": "EUR",
+  "notes": "Winter term tuition",
+  "lines": [
+    { "description": "Tuition fee", "quantity": 1, "unitPrice": 250.00 }
+  ]
+}
+
+### Record a partial or full payment (replace invoiceId)
+POST {{baseUrl}}/api/billing/invoices/{{invoiceId}}/payments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "amount": 100.00,
+  "method": "BankTransfer",
+  "reference": "BANK-RECEIPT-001",
+  "notes": "First installment"
+}
+
+### Phase 6 — transport
+@transportBase = {{baseUrl}}/api/transport
+
+GET {{transportBase}}/overview
+Authorization: Bearer {{accessToken}}
+
+### Create vehicle
+POST {{transportBase}}/vehicles
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "plateNumber": "HH-DS-601",
+  "model": "School Minibus",
+  "capacity": 16,
+  "notes": "Phase 6 test vehicle"
+}
+
+### List routes
+GET {{transportBase}}/routes
+Authorization: Bearer {{accessToken}}
+
+### Create route (replace vehicleId with an existing active vehicle)
+POST {{transportBase}}/routes
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "North Route",
+  "direction": "Both",
+  "driverName": "Test Driver",
+  "driverPhone": "+49 000 000000",
+  "vehicleId": 1,
+  "stops": [
+    { "name": "Central Stop", "sequence": 1, "pickupTime": "07:15", "address": "Central district" },
+    { "name": "School Gate", "sequence": 2, "pickupTime": "07:40", "address": "School entrance" }
+  ]
+}
+
+### List active student choices
+GET {{transportBase}}/students
+Authorization: Bearer {{accessToken}}
+
+### Create a student assignment (replace IDs with existing records)
+POST {{transportBase}}/assignments
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "studentId": 1,
+  "routeId": 1,
+  "stopId": 1,
+  "direction": "Both",
+  "startsOn": "2027-01-01",
+  "endsOn": null,
+  "notes": ""
+}
+
+### Schedule a trip
+POST {{transportBase}}/trips
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "routeId": 1,
+  "tripDate": "2027-01-04",
+  "direction": "Pickup",
+  "notes": ""
+}
+
+### Parent/Student transport portal (use a Parent or Student access token)
+GET {{transportBase}}/my
+Authorization: Bearer {{accessToken}}
+
+### Phase 9 — Calendar
+GET {{baseUrl}}/api/calendar?from=2026-12-01T00:00:00Z&to=2027-03-31T23:59:59Z
+Authorization: Bearer {{token}}
+
+### Create calendar event (Admin/Staff; Teacher may target Teacher only)
+POST {{baseUrl}}/api/calendar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titleFa": "جلسه اولیا و مربیان",
+  "titleEn": "Parent-teacher meeting",
+  "descriptionFa": "جلسه بررسی پیشرفت تحصیلی",
+  "descriptionEn": "Academic progress review meeting",
+  "category": "Meeting",
+  "startsAtUtc": "2027-01-15T14:00:00Z",
+  "endsAtUtc": "2027-01-15T15:00:00Z",
+  "location": "Main hall",
+  "targetRole": "Parent",
+  "isPublished": true
+}
+
+
+### Phase 10 — HR & Payroll (use an Admin token unless noted)
+@hrBase = {{baseUrl}}/hr
+
+### List employee profiles
+GET {{hrBase}}/employees
+Authorization: Bearer {{adminToken}}
+
+### Create employee profile (UserId must belong to active Staff/Teacher)
+POST {{hrBase}}/employees
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "userId": 3, "employeeNumber": "EMP-0003", "department": "Academic", "position": "Teacher", "hireDate": "2026-09-01", "contractType": "Permanent", "monthlyBaseSalary": 3200, "currency": "EUR" }
+
+### Submit leave request (employee token)
+POST {{hrBase}}/leave
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{ "leaveType": "Annual", "startsOn": "2027-01-11", "endsOn": "2027-01-12", "requestedDays": 2, "reason": "Personal leave" }
+
+### List pending and reviewed leave requests
+GET {{hrBase}}/leave
+Authorization: Bearer {{adminToken}}
+
+### Approve leave request
+PATCH {{hrBase}}/leave/1/decision
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "Approved", "reviewNote": "Approved" }
+
+### Generate monthly payroll draft (Admin only)
+POST {{hrBase}}/payroll/generate
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "year": 2027, "month": 1, "defaultAllowance": 100, "defaultDeduction": 50 }
+
+### Approve payroll draft
+POST {{hrBase}}/payroll/periods/1/approve
+Authorization: Bearer {{adminToken}}
+
+### Employee self-service payslips
+GET {{hrBase}}/my-payslips
+Authorization: Bearer {{employeeToken}}
+
+### Phase 11 analytics (Admin/Staff)
+GET {{baseUrl}}/api/analytics/overview
+Authorization: Bearer {{token}}
+
+### Academic analytics
+GET {{baseUrl}}/api/analytics/academic
+Authorization: Bearer {{token}}
+
+### Attendance analytics
+GET {{baseUrl}}/api/analytics/attendance
+Authorization: Bearer {{token}}
+
+### Teacher workload indicators
+GET {{baseUrl}}/api/analytics/teachers
+Authorization: Bearer {{token}}
+
+### Explainable rules-based insights
+GET {{baseUrl}}/api/analytics/assistant/insights
+Authorization: Bearer {{token}}
+
+
+### Phase 12 — AI assistant status (any authenticated role)
+GET {{baseUrl}}/api/ai/status
+Authorization: Bearer {{token}}
+
+### Phase 12 — AI assistant chat (requires server-side DANESH_AI_API_KEY)
+POST {{baseUrl}}/api/ai/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "Summarize the school data available to my account.",
+  "history": []
+}
+
+### Phase 13 — mobile device registration (authenticated)
+PUT {{baseUrl}}/api/mobile/devices
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "expoPushToken": "ExponentPushToken[replace-with-device-token]",
+  "platform": "android",
+  "deviceName": "Android device"
+}
+
+### Phase 13 — revoke current user's device token (authenticated)
+DELETE {{baseUrl}}/api/mobile/devices?expoPushToken=ExponentPushToken%5Breplace-with-device-token%5D
+Authorization: Bearer {{accessToken}}
+
+### Phase 13 — staff/admin push broadcast
+POST {{baseUrl}}/api/mobile/push/broadcast
+Authorization: Bearer {{adminAccessToken}}
+Content-Type: application/json
+
+{
+  "title": "School notice",
+  "body": "The school schedule has been updated.",
+  "targetRole": "Parent",
+  "targetUrl": "/portal/calendar"
+}

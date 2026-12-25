@@ -1,0 +1,37 @@
+@baseUrl = https://localhost:7001/api
+@token = REPLACE_WITH_ADMIN_ACCESS_TOKEN
+@userId = 2
+@roleId = 1
+
+### Permission catalog
+GET {{baseUrl}}/access-control/permissions
+Authorization: Bearer {{token}}
+
+### List roles
+GET {{baseUrl}}/access-control/roles
+Authorization: Bearer {{token}}
+
+### Create a custom role
+POST {{baseUrl}}/access-control/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "مسئول آموزش", "code": "education-coordinator", "description": "دسترسی محدود به امور آموزشی" }
+
+### Replace role permissions
+PUT {{baseUrl}}/access-control/roles/{{roleId}}/permissions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "permissionIds": [1,2,3] }
+
+### Assign role to user (tenant-wide)
+POST {{baseUrl}}/access-control/users/{{userId}}/assignments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "roleId": {{roleId}}, "branchId": null, "expiresAtUtc": null }
+
+### Inspect assignments
+GET {{baseUrl}}/access-control/users/{{userId}}/assignments
+Authorization: Bearer {{token}}

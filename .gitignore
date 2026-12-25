@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+.vs/
+.idea/
+.env
+*.user
+*.suo
+
+.env.production
+backups/
+**/DataProtection-Keys/

@@ -1,0 +1,36 @@
+@baseUrl = https://localhost:7001
+@token = REPLACE_PLATFORM_ADMIN_JWT
+
+### Finance overview
+GET {{baseUrl}}/api/saas/platform/finance/overview
+Authorization: Bearer {{token}}
+
+### Invoice register
+GET {{baseUrl}}/api/saas/platform/finance/invoices?take=100
+Authorization: Bearer {{token}}
+
+### Refund register
+GET {{baseUrl}}/api/saas/platform/finance/refunds
+Authorization: Bearer {{token}}
+
+### Request refund (replace invoice id)
+POST {{baseUrl}}/api/saas/platform/finance/invoices/1/refund-requests
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "amount": 10.00, "reason": "Customer refund request" }
+
+### Dispute register
+GET {{baseUrl}}/api/saas/platform/finance/disputes
+Authorization: Bearer {{token}}
+
+### Stimulsoft invoice register viewer initialization
+POST {{baseUrl}}/api/saas/platform/finance/reports/invoices
+Authorization: Bearer {{token}}
+
+### Resolve a refund after the payment processor confirms it
+PATCH {{baseUrl}}/api/saas/platform/finance/refunds/1/resolve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "status": "Completed", "providerRefundId": "re_...", "note": "Processor refund verified" }

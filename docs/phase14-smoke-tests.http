@@ -1,0 +1,36 @@
+@baseUrl = https://localhost:7001
+@accessToken = replace-with-jwt
+
+### Liveness (no database dependency)
+GET {{baseUrl}}/health/live
+
+### Readiness (includes SQL Server check)
+GET {{baseUrl}}/health/ready
+
+### MFA status
+GET {{baseUrl}}/api/auth/mfa/status
+Authorization: Bearer {{accessToken}}
+
+### Start MFA enrollment (current password required)
+POST {{baseUrl}}/api/auth/mfa/enroll
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "currentPassword": "replace-with-current-password" }
+
+### Confirm MFA enrollment
+POST {{baseUrl}}/api/auth/mfa/confirm
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "code": "000000" }
+
+### Login with MFA enabled
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@example.com", "password": "replace-password", "mfaCode": "000000" }
+
+### Admin audit trail
+GET {{baseUrl}}/api/admin/audit?page=1&pageSize=50
+Authorization: Bearer {{accessToken}}

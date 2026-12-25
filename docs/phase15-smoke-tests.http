@@ -1,0 +1,54 @@
+@baseUrl = https://localhost:7001/api
+@platformToken = REPLACE_WITH_PLATFORM_ADMIN_JWT
+@tenantToken = REPLACE_WITH_TENANT_ADMIN_JWT
+
+### Platform admin: list tenants
+GET {{baseUrl}}/platform/tenants
+Authorization: Bearer {{platformToken}}
+
+### Platform admin: create tenant and first admin
+POST {{baseUrl}}/platform/tenants
+Authorization: Bearer {{platformToken}}
+Content-Type: application/json
+
+{
+  "name": "North Campus School",
+  "slug": "north-campus",
+  "adminFullName": "School Administrator",
+  "adminEmail": "admin@north-campus.example",
+  "adminPassword": "REPLACE_WITH_UNIQUE_12_PLUS_CHAR_PASSWORD",
+  "defaultLanguage": "en",
+  "timeZone": "Europe/Berlin",
+  "currency": "EUR"
+}
+
+### Tenant administrator: current workspace
+GET {{baseUrl}}/tenant/current
+Authorization: Bearer {{tenantToken}}
+
+### Tenant administrator: add campus
+POST {{baseUrl}}/tenant/branches
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{ "name": "North Campus", "code": "NORTH", "address": "", "phone": "", "isMain": false }
+
+### Tenant administrator: add academic year
+POST {{baseUrl}}/tenant/academic-years
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{ "name": "2026-2027", "startsOn": "2026-09-01", "endsOn": "2027-06-30", "isCurrent": true }
+
+### Tenant administrator: add organization unit
+POST {{baseUrl}}/tenant/organization-units
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{ "name": "Science Department", "code": "SCI", "unitType": "Department", "parentUnitId": null }
+
+### Login with a specific tenant workspace
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@north-campus.example", "password": "REPLACE_WITH_PASSWORD", "tenantSlug": "north-campus" }

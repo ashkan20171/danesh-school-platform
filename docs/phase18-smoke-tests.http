@@ -1,0 +1,21 @@
+@baseUrl = https://localhost:7001
+@token = REPLACE_WITH_ADMIN_ACCESS_TOKEN
+@invoiceId = 1
+
+### Create a pending subscription (select a valid plan ID)
+POST {{baseUrl}}/api/saas/subscribe
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "planId": 2, "billingCycle": "Monthly" }
+
+### Create/retry Stripe Checkout for a pending invoice
+POST {{baseUrl}}/api/saas/invoices/{{invoiceId}}/checkout
+Authorization: Bearer {{token}}
+
+### Confirm invoice status after Stripe webhook
+GET {{baseUrl}}/api/saas/subscription
+Authorization: Bearer {{token}}
+
+### Stripe webhook signature tests should be sent by Stripe CLI or Stripe Dashboard.
+### Do not call this endpoint with a fabricated signature.

@@ -1,0 +1,13 @@
+@baseUrl = https://localhost:7001
+@token = REPLACE_WITH_ADMIN_OR_STAFF_JWT
+
+### Learning intelligence screening (tenant scoped)
+GET {{baseUrl}}/api/analytics/learning-intelligence
+Authorization: Bearer {{token}}
+
+### Stimulsoft learning intelligence viewer initialization
+POST {{baseUrl}}/api/reports/learning-intelligence/InitViewer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}

@@ -1,0 +1,59 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Standard
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set a strong MSSQL_SA_PASSWORD}
+    volumes:
+      - danesh_sql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 40s
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: backend/DaneshSchool.API/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__SchoolDb: "Server=sqlserver,1433;Database=DaneshSchoolDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True"
+      Jwt__Issuer: DaneshSchool
+      Jwt__Audience: DaneshSchool.Client
+      Jwt__Key: ${DANESH_JWT_KEY:?Set a random JWT key of at least 48 characters}
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL:?Set the initial administrator email}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:?Set a unique initial admin password}
+      SeedPlatformAdmin__Email: ${SEED_PLATFORM_ADMIN_EMAIL:?Set the platform administrator email}
+      SeedPlatformAdmin__Password: ${SEED_PLATFORM_ADMIN_PASSWORD:?Set a unique platform administrator password}
+      AllowedOrigins__0: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN, e.g. https://school.example.com}
+      DataProtection__KeyRingPath: /var/danesh/keys
+      STIMULSOFT_LICENSE_KEY: ${STIMULSOFT_LICENSE_KEY:-}
+      Ai__BaseUrl: ${AI_BASE_URL:-https://api.openai.com/v1}
+      Ai__Model: ${AI_MODEL:-gpt-4.1-mini}
+      Ai__ApiKey: ${DANESH_AI_API_KEY:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:?Set STRIPE_SECRET_KEY}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:?Set STRIPE_WEBHOOK_SECRET}
+      Stripe__SuccessUrl: ${STRIPE_SUCCESS_URL:-https://school.example.com/admin/subscription}
+      Stripe__CancelUrl: ${STRIPE_CANCEL_URL:-https://school.example.com/admin/subscription}
+    volumes:
+      - danesh_protection_keys:/var/danesh/keys
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    expose: ["8080"]
+    restart: unless-stopped
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  danesh_sql_data:
+  danesh_protection_keys:

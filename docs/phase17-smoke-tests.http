@@ -1,0 +1,50 @@
+@baseUrl = https://localhost:7001
+@tenantToken = replace-with-tenant-admin-jwt
+@platformToken = replace-with-platform-admin-jwt
+
+### Plan catalogue
+GET {{baseUrl}}/api/saas/plans
+Authorization: Bearer {{tenantToken}}
+
+### Current subscription
+GET {{baseUrl}}/api/saas/subscription
+Authorization: Bearer {{tenantToken}}
+
+### Usage
+GET {{baseUrl}}/api/saas/usage
+Authorization: Bearer {{tenantToken}}
+
+### Request Basic monthly subscription (replace PlanId using catalogue response)
+POST {{baseUrl}}/api/saas/subscribe
+Authorization: Bearer {{tenantToken}}
+Content-Type: application/json
+
+{ "planId": 2, "billingCycle": "Monthly" }
+
+### Platform overview
+GET {{baseUrl}}/api/saas/platform/overview
+Authorization: Bearer {{platformToken}}
+
+### Platform invoice queue
+GET {{baseUrl}}/api/saas/platform/invoices?status=Pending
+Authorization: Bearer {{platformToken}}
+
+### Manual payment reconciliation (only after independently verifying receipt)
+POST {{baseUrl}}/api/saas/platform/invoices/1/confirm-payment
+Authorization: Bearer {{platformToken}}
+Content-Type: application/json
+
+{ "amount": 19.00, "currency": "EUR", "reference": "BANK-TRANSFER-REFERENCE" }
+
+
+### Create a plan (PlatformAdmin)
+POST {{baseUrl}}/api/saas/platform/plans
+Authorization: Bearer {{platformToken}}
+Content-Type: application/json
+
+{
+  "code": "school-plus", "nameFa": "مدرسه پلاس", "nameEn": "School Plus",
+  "monthlyPrice": 79, "annualPrice": 790, "currency": "EUR",
+  "maxStudents": 5000, "maxUsers": 250, "maxBranches": 25,
+  "features": ["core", "reports", "hr", "transport"], "isActive": true, "sortOrder": 5
+}

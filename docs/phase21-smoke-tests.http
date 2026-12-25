@@ -1,0 +1,95 @@
+@baseUrl = https://localhost:7001
+@studentToken = REPLACE_WITH_STUDENT_ACCESS_TOKEN
+@parentToken = REPLACE_WITH_PARENT_ACCESS_TOKEN
+@teacherToken = REPLACE_WITH_TEACHER_ACCESS_TOKEN
+@adminToken = REPLACE_WITH_ADMIN_ACCESS_TOKEN
+@studentId = 1
+
+### Student: own learning workspace
+GET {{baseUrl}}/api/learning/workspace
+Authorization: Bearer {{studentToken}}
+
+### Parent: linked child workspace
+GET {{baseUrl}}/api/learning/workspace?studentId={{studentId}}
+Authorization: Bearer {{parentToken}}
+
+### Tutor chat grounded in approved school material
+POST {{baseUrl}}/api/learning/tutor/chat
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "studentId": {{studentId}},
+  "question": "Explain equivalent fractions with a simple example.",
+  "history": []
+}
+
+### Generate a topic-specific exercise (no answer key)
+POST {{baseUrl}}/api/learning/exercises/generate
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "studentId": {{studentId}},
+  "difficulty": "Intermediate",
+  "language": "en",
+  "topic": "Equivalent fractions"
+}
+
+### Parent may generate practice for a linked child, but cannot submit it
+POST {{baseUrl}}/api/learning/exercises/generate
+Authorization: Bearer {{parentToken}}
+Content-Type: application/json
+
+{
+  "studentId": {{studentId}},
+  "difficulty": "Foundational",
+  "language": "fa",
+  "topic": "کسرها"
+}
+
+### Educator: create learning material (pending approval unless Admin)
+POST {{baseUrl}}/api/learning/knowledge
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "title": "Fractions — lesson notes",
+  "gradeLevel": "5",
+  "language": "en",
+  "content": "Approved lesson content goes here."
+}
+
+### Admin: approve learning material
+POST {{baseUrl}}/api/learning/knowledge/1/approve
+Authorization: Bearer {{adminToken}}
+
+### Teacher: review queue for assigned classes
+GET {{baseUrl}}/api/learning/teacher/review-queue
+Authorization: Bearer {{teacherToken}}
+
+### Negative test: Student/Parent request a student not linked to this account; expect 403
+GET {{baseUrl}}/api/learning/workspace?studentId=999999
+Authorization: Bearer {{studentToken}}
+
+
+### Student: submit generated exercise (use returned exercise ID)
+@exerciseId = 1
+POST {{baseUrl}}/api/learning/exercises/{{exerciseId}}/submit
+Authorization: Bearer {{studentToken}}
+Content-Type: application/json
+
+{
+  "answers": ["Example answer one", "Example answer two"]
+}
+
+### Teacher: review a submitted exercise (use returned submission ID)
+@submissionId = 1
+POST {{baseUrl}}/api/learning/submissions/{{submissionId}}/review
+Authorization: Bearer {{teacherToken}}
+Content-Type: application/json
+
+{
+  "feedback": "Good effort. Review the denominator in the second step.",
+  "score": 80
+}
